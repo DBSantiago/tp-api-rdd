@@ -15,7 +15,7 @@ from contratos import (
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA_PATH = BASE_DIR / "data" / "nobels.json"
-DEFAULT_USERS_PATH = BASE_DIR / "usuarios.json"
+DEFAULT_USERS_PATH = BASE_DIR / "data" / "usuarios.json"
 NOBEL_PRIZE_URL = "https://api.nobelprize.org/v1/prize.json"
 
 
