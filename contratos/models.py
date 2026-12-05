@@ -54,3 +54,16 @@ class Prize(BaseModel):
         default=None,
         description="Lista de laureados del premio (opcional si no fue otorgado)",
     )
+
+
+class UserCredentials(BaseModel):
+    username: str = Field(
+        ...,
+        min_length=1,
+        description="Nombre de usuario para autenticación Basic",
+    )
+    password: str = Field(
+        ...,
+        min_length=1,
+        description="Contraseña para autenticación Basic",
+    )

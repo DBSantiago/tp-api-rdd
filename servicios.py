@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import uuid
 
 import requests
 
@@ -9,11 +10,47 @@ from contratos import (
     PatchPrizeRequest,
     Prize,
     UpdatePrizeRequest,
+    UserCredentials,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA_PATH = BASE_DIR / "data" / "nobels.json"
+DEFAULT_USERS_PATH = BASE_DIR / "usuarios.json"
 NOBEL_PRIZE_URL = "https://api.nobelprize.org/v1/prize.json"
+
+
+class UserService:
+    """Servicio encargado de generar y validar el usuario único en usuarios.json."""
+
+    def __init__(self) -> None:
+        self.users_path = DEFAULT_USERS_PATH
+
+    def generate_startup_user(self) -> UserCredentials:
+        """Genera un usuario y contraseña desde un uuid4 y los guarda en usuarios.json."""
+        segments = str(uuid.uuid4()).split("-")
+        user = UserCredentials(
+            username=segments[0],
+            password=segments[-1],
+        )
+        self.users_path.write_text(
+            json.dumps(user.model_dump(), indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        return user
+
+    def get_user(self) -> UserCredentials | None:
+        """Lee el único usuario almacenado en usuarios.json."""
+        raw_content = self.users_path.read_text(encoding="utf-8")
+        return UserCredentials.model_validate(json.loads(raw_content))
+
+    def verify_credentials(self, username: str, password: str) -> bool:
+        """Valida credenciales Basic contra el usuario guardado en usuarios.json."""
+        user = self.get_user()
+        if user is None:
+            return False
+        valid_username = username == user.username
+        valid_password = password == user.password
+        return valid_username and valid_password
 
 
 class PrizeRepository:

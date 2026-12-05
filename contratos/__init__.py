@@ -1,4 +1,4 @@
-from contratos.models import Laureate, Prize
+from contratos.models import Laureate, Prize, UserCredentials
 from contratos.requests import (
     CreatePrizeRequest,
     ListPrizesRequest,
@@ -25,4 +25,5 @@ __all__ = [
     "Prize",
     "UpdatePrizeRequest",
     "UpdatePrizeResponse",
+    "UserCredentials",
 ]

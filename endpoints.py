@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 from contratos import (
     CreatePrizeRequest,
@@ -13,7 +14,23 @@ from contratos import (
     UpdatePrizeRequest,
     UpdatePrizeResponse,
 )
-from servicios import PrizeRepository
+from servicios import PrizeRepository, UserService
+
+security = HTTPBasic()
+
+
+def verify_basic_auth(
+    credentials: Annotated[HTTPBasicCredentials, Depends(security)],
+    user_service: Annotated[UserService, Depends()],
+) -> None:
+    """Verifica las credenciales de autenticación básica."""
+    if not user_service.verify_credentials(credentials.username, credentials.password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales inválidas.",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+
 
 router = APIRouter(prefix="/prizes", tags=["Premios"])
 
@@ -60,7 +77,11 @@ def get_prize(
     "",
     status_code=status.HTTP_201_CREATED,
     response_model=CreatePrizeResponse,
-    responses={status.HTTP_409_CONFLICT: {"model": ErrorResponse}},
+    dependencies=[Depends(verify_basic_auth)],
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+    },
     summary="Crear un nuevo premio Nobel",
 )
 def create_prize(
@@ -133,7 +154,11 @@ def patch_prize(
 @router.delete(
     "/{year}/{category}",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={status.HTTP_404_NOT_FOUND: {"model": ErrorResponse}},
+    dependencies=[Depends(verify_basic_auth)],
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+    },
     summary="Eliminar un premio Nobel",
 )
 def delete_prize(

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 import uvicorn
 
 from endpoints import router as prizes_router
+from servicios import UserService
 
 
 class Api:
@@ -24,6 +25,7 @@ class Api:
 
     def setup(self) -> None:
         """Configuración de startup de la API."""
+        UserService().generate_startup_user()
 
     def teardown(self) -> None:
         """Limpieza de recursos en teardown de la API."""
