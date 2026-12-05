@@ -4,13 +4,18 @@ from fastapi import FastAPI
 import uvicorn
 
 from endpoints import router as prizes_router
+from middlewares import RateLimitHTTPMiddleware
 from servicios import UserService
 
 
 class Api:
     """Servidor FastAPI para gestionar el CRUD de premios Nobel."""
 
-    def __init__(self, host: str = "127.0.0.1", port: int = 6767) -> None:
+    def __init__(
+        self,
+        host: str = "127.0.0.1",
+        port: int = 6767,
+    ) -> None:
         self.host = host
         self.port = port
         self.app = self._create_app()
@@ -38,8 +43,13 @@ class Api:
             version="1.0.0",
             lifespan=self._lifespan,
         )
+        self._register_middlewares(_app)
         self._register_routes(_app)
         return _app
+
+    def _register_middlewares(self, _app: FastAPI) -> None:
+        """Registra los middlewares de la API."""
+        _app.add_middleware(RateLimitHTTPMiddleware)
 
     @staticmethod
     def _register_routes(_app: FastAPI) -> None:
