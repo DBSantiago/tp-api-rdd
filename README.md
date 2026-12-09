@@ -22,7 +22,6 @@ Proyecto cliente-servidor en Python desarrollado con **FastAPI**, **Uvicorn**, *
 | `middlewares.py` | Middleware `RateLimitHTTPMiddleware` (límite de 1 solicitud por segundo por IP). |
 | `contratos/` | Modelos y esquemas Pydantic para requests, responses y entidades (`Prize`, `Laureate`, `UserCredentials`). |
 | `cliente.py` | Cliente de consola interactivo principal. |
-| `cliente3123.py` | Cliente de consola interactivo extendido (incluye `PUT`, descarga de datos, gestión de credenciales y prueba de rate limiting). |
 | `requirements.txt` | Dependencias del proyecto. |
 | `data/` | Almacenamiento local (`nobels.json`, `usuarios.json` y registros de rate limiting en `data/requests/`). |
 
