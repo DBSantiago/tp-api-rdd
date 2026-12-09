@@ -13,7 +13,7 @@ class Api:
 
     def __init__(
         self,
-        host: str = "127.0.0.1",
+        host: str = "0.0.0.0",
         port: int = 6767,
     ) -> None:
         self.host = host
@@ -30,7 +30,8 @@ class Api:
 
     def setup(self) -> None:
         """Configuración de startup de la API."""
-        UserService().generate_startup_user()
+        user = UserService().generate_startup_user()
+        print(f"Credenciales Basic -> usuario: {user.username} | contraseña: {user.password}")
 
     def teardown(self) -> None:
         """Limpieza de recursos en teardown de la API."""

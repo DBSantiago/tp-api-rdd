@@ -14,7 +14,7 @@ class RateLimitHTTPMiddleware(BaseHTTPMiddleware):
         super().__init__(_app)
         self.max_requests = 1
         self.window_seconds = 1
-        self.storage_dir = Path("data/requests")
+        self.storage_dir = Path(__file__).resolve().parent / "data" / "requests"
         self.storage_dir.mkdir(parents=True, exist_ok=True)
 
     def _sanitize_ip(self, ip: str) -> str:
@@ -22,6 +22,10 @@ class RateLimitHTTPMiddleware(BaseHTTPMiddleware):
         return ip.replace(":", "_").replace(".", "_")
 
     async def dispatch(self, request: Request, call_next):
+        # La documentación (Swagger) no cuenta para el límite
+        if request.url.path in ("/docs", "/openapi.json", "/favicon.ico"):
+            return await call_next(request)
+
         client_ip = request.client.host if request.client else "unknown"
         safe_ip = self._sanitize_ip(client_ip)
         ip_file = self.storage_dir / f"{safe_ip}.json"

@@ -225,3 +225,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 .data/
+# Datos generados al ejecutar el servidor
+data/nobels.json
+data/usuarios.json
+data/requests/
+data/*.tmp

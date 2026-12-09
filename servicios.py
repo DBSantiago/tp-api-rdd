@@ -71,7 +71,9 @@ class PrizeRepository:
 
     def download_data(self) -> None:
         """Descarga una copia del JSON de premios Nobel desde la URL configurada."""
-        response = requests.get(self.source_url, timeout=15)
+        response = requests.get(
+            self.source_url, headers={"User-Agent": "TP-Redes-TUIA/1.0"}, timeout=15
+        )
         response.raise_for_status()
         payload = response.json()
         if "prizes" not in payload or not isinstance(payload["prizes"], list):
